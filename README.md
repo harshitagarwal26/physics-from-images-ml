@@ -182,6 +182,16 @@ paper.
 paper: the earlier frozen delta‑V runs (kept for comparison), early LoRA runs,
 and a LoRA + latent‑loss variant.
 
+**Frozen delta‑V comparison.** `results/pend/8_deltaV_retrain.ipynb` is the
+analysis notebook for the earlier frozen delta‑V method. It is set to
+`archive/10sin6_372.ckpt`, the frozen model trained on the same
+`10sin6_372` data as the paper's `10sin6_372_lora8.ckpt`, so the two notebooks
+can be compared side by side. Open it the same way as in A.2.
+
+If PySR fails to start inside Jupyter, make sure the notebook's kernel is the
+project's Python environment (the one from step 0.4), not another Python on
+the computer: PySR sets up its Julia packages for whichever Python runs it.
+
 ---
 
 ## Quick reference

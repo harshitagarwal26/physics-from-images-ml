@@ -4,9 +4,10 @@
 > delta‑V* phase of the project. The final method in the paper is **LoRA**
 > (see `README.md`, section "Paper results → checkpoints", for the checkpoints
 > behind every paper number). The frozen delta‑V checkpoints mentioned below
-> now live in `results/pend/archive/`, and the notebook it refers to
-> (`8_deltaV_retrain.ipynb`) is not part of this repository; the LoRA analysis
-> notebook is `results/pend/8_deltaV_lora.ipynb`.
+> now live in `results/pend/archive/`. The frozen delta‑V analysis notebook it
+> refers to, `results/pend/8_deltaV_retrain.ipynb`, is set to
+> `archive/10sin6_372.ckpt` (the B = 6.372, A = 10 row below); the LoRA analysis
+> notebook used for the paper is `results/pend/8_deltaV_lora.ipynb`.
 
 ## Project Overview
 Online perturbation identification in pendulum dynamics from image observations using a Lagrangian constrained autoencoder VAE.
