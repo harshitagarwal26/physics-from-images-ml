@@ -1,21 +1,25 @@
-# How to Run (Pendulum & Dumbbell) — Step‑by‑Step
+# How to Run (Pendulum) — Step‑by‑Step
 
 This guide is written for someone who has **not** used a terminal or Python
 before. Follow it top to bottom. Every line in a grey box is a command: copy
 it, paste it into the Terminal, and press **Return**. Each command has a
 one‑line explanation above it.
 
-It is written for **macOS**. There are two experiments:
+It is written for **macOS**. It covers the pendulum experiments from the
+paper *Learning Structure-Preserving Perturbations to Potential Energy Fields
+from Images* (L4DC 2026): a pre‑trained pendulum model is adapted to a
+perturbed potential with LoRA, and the perturbation is then recovered as a
+formula with symbolic regression (PySR).
 
-- **Part A — Pendulum** (LoRA delta‑V model)
-- **Part B — Dumbbell**
-
-Do **Part 0 (one‑time setup) first**, then either part.
+Do **Part 0 (one‑time setup) first**, then **Part A**. The section
+**Paper results → checkpoints** below lists which provided file produced
+each number in the paper.
 
 **For scientific background** (what the perturbation experiments mean, the
 exact results obtained, and why a LoRA-based approach was compared against an
 earlier "frozen delta-V" approach), see `CONTEXT_HANDOFF.md` and `Summary.md`
-in this folder. `examples/pend_delta_v_frozen_trainer.py` is the earlier
+in this folder. Note that `CONTEXT_HANDOFF.md` was written during the earlier
+frozen delta‑V phase, so its result tables are from that method, not the paper. `examples/pend_delta_v_frozen_trainer.py` is the earlier
 approach kept here only so the comparison in `CONTEXT_HANDOFF.md` can be
 re-run; the LoRA trainer (Part A below) is the primary/final method.
 
@@ -151,62 +155,32 @@ When finished, go back to the Terminal and press `Ctrl` + `C` to stop Jupyter.
 
 ---
 
-## Part B — Dumbbell pipeline
+## Paper results → checkpoints
 
-This trains the dumbbell model, then you open a notebook to look at the
-reconstruction and the learned physics.
+Every LoRA result in the paper comes from one of these provided files. All of
+them are fine‑tuned (rank‑8 LoRA, `examples/pend_delta_v_lora_r8_trainer.py`)
+from the same base model,
+`results/pend/pend-lag-cavae-T_p=4-epoch=983-step=7871.ckpt`, which was trained
+by `examples/pend_lag_cavae_trainer.py` on
+`datasets/pendulum-gym-image-dataset-train-reverse-angle-stable-down-2.pkl`.
 
-> Make sure the prompt shows `(venv)`. If not, run `source venv/bin/activate`
-> first.
+| Paper row | True ΔV | Checkpoint (`results/pend/`) | Trained on (`datasets/pendulum-gym-image-dataset-train-reverse-angle-perturbed-…`) |
+|---|---|---|---|
+| Polynomial 1 | 0.0583 θ⁴ | `poly_cubic_0_1125_lora8.ckpt` | `…-poly-cubic.pkl` |
+| Polynomial 2 | 0.1167 θ⁴ | `poly_cubic_0_2250_lora8.ckpt` | `…-poly-cubic-med-2250.pkl` |
+| Polynomial 3 | 0.5770 θ⁴ | `poly_cubic_1_1125_lora8.ckpt` | `…-poly-cubic-large.pkl` |
+| Trigonometric 1 | 2.92 cos(2.372 θ) | `10sin2_372_lora8.ckpt` | `…-10sin2_372.pkl` |
+| Trigonometric 2 | 1.58 cos(4.372 θ) | `10sin4_372_lora8.ckpt` | `…-10sin4_372.pkl` |
+| Trigonometric 3 | 1.08 cos(6.372 θ) | `10sin6_372_lora8.ckpt` | `…-10sin6_372.pkl` |
 
-### B.1 Train the dumbbell model
+The notebook in A.2 is set to **Trigonometric 3**. To see another row, change
+`CKPT_DELTA_V` and `perturbation_config` in its Configuration cell. For the
+polynomial rows, PySR uses only `+ − ×` (no `sin`/`cos`), as described in the
+paper.
 
-**Important:** you must include `--data_name dumbbell-rigid-dataset-grayscale.pkl`
-exactly as written (this version of the model expects the black‑and‑white
-dataset). Training is slow — **allow several hours**.
-
-```
-python examples/dumbbell_lag_cavae_trainer.py \
-  --max_epochs 1000 --T_pred 4 \
-  --data_name dumbbell-rigid-dataset-grayscale.pkl
-```
-
-The trained model is saved automatically into `logs/dumbbell-lag-cavae/`.
-
-> Honest note: the dumbbell model is research‑in‑progress. A fresh training run
-> may not perfectly reproduce the saved result. For that reason the analysis
-> notebook below is pre‑set to a **known‑good saved checkpoint** so you always
-> see a sensible result. Running the training in B.1 is still worth doing to
-> see the process.
-
-### B.2 Open the analysis notebook
-
-Start Jupyter (skip this if it is already running from Part A):
-
-```
-jupyter notebook
-```
-
-In the browser tab:
-
-1. Click the folder **`examples`**.
-2. Click the file **`visualize_dumbbell_cavae.ipynb`**.
-3. In the top menu choose **Run ▸ Run All Cells**.
-4. Scroll through — you will see, in order: ground‑truth vs reconstructed
-   dumbbell images, encoder accuracy scatter plots, the multi‑step prediction,
-   and the learned potential / mass‑matrix plots.
-
-This notebook is **already pointed at the correct checkpoint**
-(`results/dumbbell/grayscale_baseline_v22/last_grayscale_v22.ckpt`) and the
-correct dataset (`datasets/dumbbell-rigid-dataset-grayscale.pkl`). You do not
-need to edit anything — just Run All Cells.
-
-*(Optional — to instead view the model you trained in B.1: open the notebook,
-find the first code cell that sets `CKPT_PATH = ...`, and replace the path with
-the newest `.ckpt` file inside `logs/dumbbell-lag-cavae/`. If unsure, skip
-this.)*
-
-When finished, go to the Terminal and press `Ctrl` + `C` to stop Jupyter.
+`results/pend/archive/` holds older checkpoints that are **not** used in the
+paper: the earlier frozen delta‑V runs (kept for comparison), early LoRA runs,
+and a LoRA + latent‑loss variant.
 
 ---
 
@@ -216,7 +190,6 @@ When finished, go to the Terminal and press `Ctrl` + `C` to stop Jupyter.
 |---|---|
 | Activate the workspace (every new Terminal) | `source venv/bin/activate` |
 | Pendulum analysis notebook | `results/pend/8_deltaV_lora.ipynb` |
-| Dumbbell analysis notebook | `examples/visualize_dumbbell_cavae.ipynb` |
 | Start Jupyter | `jupyter notebook` |
 | Stop Jupyter | `Ctrl` + `C` in the Terminal |
 

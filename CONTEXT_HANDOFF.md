@@ -1,5 +1,13 @@
 # Lagrangian caVAE — Full Context Handoff
 
+> **Historical note.** This handoff was written during the earlier *frozen
+> delta‑V* phase of the project. The final method in the paper is **LoRA**
+> (see `README.md`, section "Paper results → checkpoints", for the checkpoints
+> behind every paper number). The frozen delta‑V checkpoints mentioned below
+> now live in `results/pend/archive/`, and the notebook it refers to
+> (`8_deltaV_retrain.ipynb`) is not part of this repository; the LoRA analysis
+> notebook is `results/pend/8_deltaV_lora.ipynb`.
+
 ## Project Overview
 Online perturbation identification in pendulum dynamics from image observations using a Lagrangian constrained autoencoder VAE.
 
@@ -21,8 +29,8 @@ Online perturbation identification in pendulum dynamics from image observations 
 
 ## Checkpoints
 - **Unperturbed base model**: `results/pend/pend-lag-cavae-T_p=4-epoch=983-step=7871.ckpt` (Model class)
-- **Polynomial perturbation**: `results/pend/poly_original.ckpt` (DeltaVFrozenModel, epoch 846, dataset: `pendulum-gym-image-dataset-train-reverse-angle-perturbed.pkl`)
-- **Sin perturbation checkpoints**: `2sin6_372.ckpt`, `5sin6_372_1000_epochs.ckpt`, `10sin6_372.ckpt`, `10sin4_372.ckpt`, `10sin2_372.ckpt` (DeltaVFrozenModel)
+- **Polynomial perturbation**: `results/pend/archive/poly_original.ckpt` (DeltaVFrozenModel, epoch 846, dataset: `pendulum-gym-image-dataset-train-reverse-angle-perturbed.pkl`)
+- **Sin perturbation checkpoints** (in `results/pend/archive/`): `2sin6_372.ckpt`, `5sin6_372_1000_epochs.ckpt`, `10sin6_372.ckpt`, `10sin4_372.ckpt`, `10sin2_372.ckpt` (DeltaVFrozenModel)
 
 ## Training Command
 ```bash

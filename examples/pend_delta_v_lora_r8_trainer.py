@@ -10,13 +10,15 @@ low-rank residual matrices (A, B) on each V_net linear layer.
 For each layer in V_net:
     W_effective = W_frozen + (alpha/rank) * A @ B
 
-Usage (GPU):
-    python examples/pend_delta_v_lora_trainer_gpu.py \
+This is the trainer that produced the paper's LoRA checkpoints
+(rank 8, alpha 1.0, T_pred 4, saved under logs/pend-delta-v-lora-r8/).
+
+Usage:
+    python examples/pend_delta_v_lora_r8_trainer.py \
         --pretrained_ckpt results/pend/pend-lag-cavae-T_p=4-epoch=983-step=7871.ckpt \
-        --data_path datasets/pendulum-gym-image-dataset-train-reverse-angle-perturbed.pkl \
-        --name pend-delta-v-lora \
-        --max_epochs 1000 --lora_rank 8 --lora_alpha 1.0 \
-        --gpus 1
+        --data_path datasets/pendulum-gym-image-dataset-train-reverse-angle-perturbed-10sin6_372.pkl \
+        --max_epochs 1000 --T_pred 4
+    (add --gpus 1 to train on a GPU)
 """
 from argparse import ArgumentParser
 import os, sys
